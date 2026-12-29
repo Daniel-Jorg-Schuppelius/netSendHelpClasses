@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="DesktopClasses.Oberflaeche" />
+    <ProjectReference Include="$(NetDesktopClasses)src\DesktopClasses.Oberflaeche\DesktopClasses.Oberflaeche.csproj" />
+    <ProjectReference Include="..\SendHelp.Vertrag\SendHelp.Vertrag.csproj" />
+    <EmbeddedResource Include="sendhelp.ico" LogicalName="SendHelp.ico" />
+  </ItemGroup>
+
+</Project>

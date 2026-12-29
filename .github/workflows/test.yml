@@ -1,0 +1,31 @@
+# Baut und testet bei jeder Änderung. Eigene Releases gibt es nicht, die Programme binden einen festen Stand als Submodul ein.
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: netSendHelpClasses
+          persist-credentials: false
+
+      - uses: actions/checkout@v7
+        with:
+          repository: DSchuppelius/netDesktopClasses
+          path: netDesktopClasses
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - run: dotnet test netSendHelpClasses/netSendHelpClasses.slnx -c Release --nologo

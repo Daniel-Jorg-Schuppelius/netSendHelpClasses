@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="../netDesktopClasses/src/DesktopClasses.Oberflaeche/DesktopClasses.Oberflaeche.csproj" />
+    <Project Path="src/SendHelp.Oberflaeche/SendHelp.Oberflaeche.csproj" />
+    <Project Path="src/SendHelp.Vertrag/SendHelp.Vertrag.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SendHelp.Oberflaeche.Tests/SendHelp.Oberflaeche.Tests.csproj" />
+  </Folder>
+</Solution>
