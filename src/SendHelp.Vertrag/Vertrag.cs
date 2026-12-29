@@ -102,13 +102,17 @@ public sealed record NeueNachricht(Guid Id, string? Text);
 
 /// <param name="Id">Nur Ziffern.</param>
 /// <param name="Hinweis">Etwa "Dienst läuft nicht".</param>
-public sealed record AnyDeskZiel(string Name, string Id, string? Hinweis) {
-    /// <summary>Öffnet AnyDesk mit dieser ID. Null, wenn die Id etwas anderes als Ziffern enthält.</summary>
-    public string? Adresse() => Id.Length is >= 7 and <= 12 && Id.All(char.IsAsciiDigit) ? "anydesk:" + Id : null;
+public sealed record Fernziel(string Name, string Id, string? Hinweis) {
+    public bool IstTeamViewer() => Name.StartsWith("TeamViewer", StringComparison.OrdinalIgnoreCase);
+
+    public string Programm() => IstTeamViewer() ? "TeamViewer" : "AnyDesk";
+
+    /// <summary>Öffnet das passende Programm mit dieser ID. Null, wenn die Id etwas anderes als Ziffern enthält.</summary>
+    public string? Adresse() => Id.Length is >= 7 and <= 12 && Id.All(char.IsAsciiDigit) ? (IstTeamViewer() ? "teamviewer10://control?device=" : "anydesk:") + Id : null;
 
     public string LesbareId() => Lesbar(Id);
 
-    /// <summary>In Dreiergruppen von rechts, wie AnyDesk sie selbst anzeigt: 1 234 567 890.</summary>
+    /// <summary>In Dreiergruppen von rechts, wie AnyDesk und TeamViewer sie selbst anzeigen: 1 234 567 890.</summary>
     public static string Lesbar(string id) {
         var teile = new List<string>();
         for (var ende = id.Length; ende > 0; ende -= 3) {
@@ -136,12 +140,15 @@ public static class Serveradresse {
         (a.Scheme == Uri.UriSchemeHttps || (a.Scheme == Uri.UriSchemeHttp && a.IsLoopback));
 }
 
-/// <summary>Was der Empfänger beim Betreuer erfährt. Von der Diagnose gehören nur die AnyDesk-IDs dazu.</summary>
+/// <summary>Was der Empfänger beim Betreuer erfährt. Von der Diagnose gehören nur die IDs für die Fernwartung dazu.</summary>
 public sealed record BetreuerMeldung(
     Guid Id, string Kunde, Dringlichkeit Dringlichkeit, string Text, string? Rueckruf, string Abgleichnummer,
     DateTime GeschriebenUm, DateTime EingegangenUm, bool HatScreenshot,
     MeldungsStatus Status, DateTime StatusUm, Weg? BestaetigtPer, DateTime? RueckrufUm, string? Hinweis,
-    IReadOnlyList<AnyDeskZiel> AnyDesk) {
+    IReadOnlyList<Fernziel> AnyDesk) {
+    /// <summary>Getrennt von AnyDesk: Ein älteres SendHelp hielte die ID sonst für eine von AnyDesk.</summary>
+    public IReadOnlyList<Fernziel> TeamViewer { get; init; } = [];
+    public IReadOnlyList<Fernziel> Zugaenge() => [.. AnyDesk, .. TeamViewer];
     /// <summary>Was der Kunde auf Rückfragen geantwortet und der Betreuer noch nicht gelesen hat.</summary>
     public string? Antwort { get; init; }
     /// <summary>Der Kunde möchte eine Antwort an diese Adresse.</summary>

@@ -69,7 +69,7 @@ public sealed class Computerblatt : ScrollHostPanel {
         var nummer = nummern.FirstOrDefault(z => z is { Gross: true, Stand: Systemstand.Normal }) ?? nummern.FirstOrDefault(z => z.Gross);
         var name = Zeilen(DiagnoseSchluessel.Geraet).FirstOrDefault(z => z.Name == "Rechnername");
         if (nummer is not null || nummern.Count > 0) {
-            yield return Kachel("AnyDesk-Nummer", nummer ?? new Systemzeile("", nummern[0].Name == Liest ? Liest : nummern[0].Wert, "", Systemstand.Leise, null, nummern[0].Wert));
+            yield return Kachel(nummer?.Name.StartsWith("TeamViewer", StringComparison.Ordinal) == true ? "TeamViewer-ID" : "AnyDesk-Nummer", nummer ?? new Systemzeile("", nummern[0].Name == Liest ? Liest : nummern[0].Wert, "", Systemstand.Leise, null, nummern[0].Wert));
         }
         yield return Kachel("Computername", name ?? new Systemzeile("", Environment.MachineName, "", Systemstand.Normal, null, Environment.MachineName));
         var zustand = hinweise.Count switch {

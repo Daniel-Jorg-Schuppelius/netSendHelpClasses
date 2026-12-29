@@ -81,6 +81,16 @@ public sealed class AnzeigeTests {
         Assert.Contains("SSD A, meldet OK", blatt.AlsText(), StringComparison.Ordinal);
     });
 
+    [Theory]
+    [InlineData("123 456 789", "AnyDesk-Nummer, 123 456 789")]
+    [InlineData("123 456 789 (Dienst läuft nicht)", "TeamViewer-ID, 987 654 321")]
+    public void UeberblickNimmtTeamViewerWennAnyDeskNichtLaeuft(string anydesk, string kachel) => Oberflaeche(() => {
+        using var blatt = new Computerblatt(mitUeberblick: true) { Size = new Size(760, 480) };
+        _ = blatt.Handle;
+        blatt.Zeigen([new(DiagnoseSchluessel.Fernwartung, "Fernwartung", [new("AnyDesk", anydesk), new("TeamViewer", "987 654 321")])]);
+        Assert.Equal(kachel, blatt.AccessibilityObject.GetChild(0)!.Name);
+    });
+
     [Fact]
     public void BlasenStehenJeAufIhrerSeiteUndZeigenIhrenText() => Oberflaeche(() => {
         using var blasen = new Sprechblasen { Size = new Size(500, 300) };
